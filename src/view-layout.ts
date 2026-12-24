@@ -5,6 +5,8 @@ import { baseType }             from '@itrocks/class-type'
 import { Edit as Form }         from '@itrocks/edit'
 import { Output as View }       from '@itrocks/output'
 import { groupOf }              from '@itrocks/property-group'
+import { hiddenOf }             from '@itrocks/property-view'
+import { visibilityOf }         from '@itrocks/property-view'
 import { ReflectClass }         from '@itrocks/reflect'
 import type { ReflectProperty } from '@itrocks/reflect'
 import { EDIT }                 from '@itrocks/transformer'
@@ -17,6 +19,17 @@ export { Layout }          from './layout'
 export { layoutOf }        from './layout'
 export type { ViewLayout } from './layout'
 
+type Field = {
+	group?: string
+	name:   string
+}
+
+type Placements = {
+	counts: string
+	grids: Map<string, Set<string>>
+	rules: Map<string, string>
+}
+
 type Section<T extends object> = {
 	group?:     string
 	properties: { property: ReflectProperty<T>, style?: string }[]
@@ -24,7 +37,7 @@ type Section<T extends object> = {
 }
 
 const layouts = new WeakMap<Function, object>()
-const styles  = new WeakMap<ViewLayout['columns'], { counts: string, rules: Map<string, string> }>()
+const styles  = new WeakMap<ViewLayout['columns'], Placements>()
 
 function configuredLayout<T extends object>(type: new () => ViewLayout<T>)
 {
@@ -36,25 +49,41 @@ function configuredLayout<T extends object>(type: new () => ViewLayout<T>)
 	return layout
 }
 
+function dividers(fields: Field[], grids: Placements['grids'])
+{
+	const counts = new Array<string>()
+	for (const [count, names] of grids) {
+		const placed = ({ group, name }: Field) => names.has(name) || (!!group && names.has(group))
+		if (fields.some(placed) && !fields.every(placed)) {
+			counts.push(count)
+		}
+	}
+	return counts.join(' ')
+}
+
 function placements(columns: ViewLayout['columns'])
 {
 	const cached = styles.get(columns)
 	if (cached) return cached
 
+	const grids = new Map<string, Set<string>>()
 	const rules = new Map<string, string>()
 	for (const [count, grid] of Object.entries(columns)) {
 		if (grid.length !== Number(count)) {
 			throw new Error(`Expected ${count} layout columns, got ${grid.length}`)
 		}
+		const names = new Set<string>()
+		grids.set(count, names)
 		let order = 0
 		for (const [index, column] of grid.entries()) {
 			for (const name of column) {
+				names.add(name)
 				const style = rules.get(name) ?? ''
 				rules.set(name, `${style}--c${count}:${index + 1};--o${count}:${order ++};`)
 			}
 		}
 	}
-	const result = { counts: Object.keys(columns).join(' '), rules }
+	const result = { counts: Object.keys(columns).join(' '), grids, rules }
 	styles.set(columns, result)
 	return result
 }
@@ -97,8 +126,9 @@ async function render<T extends object>(
 		}
 	}
 
-	const sections = new Array<Section<T>>()
 	const byGroup  = new Map<string, Section<T>>()
+	const fields   = new Array<Field>()
+	const sections = new Array<Section<T>>()
 	for (const property of selected(visible, layout.properties)) {
 		const group = groups
 			? groups.get(property.name)
@@ -113,11 +143,24 @@ async function render<T extends object>(
 				byGroup.set(group, section)
 			}
 		}
-		section.properties.push({ property, style: columns.rules.get(String(property.name)) })
+		const name = String(property.name)
+		section.properties.push({ property, style: columns.rules.get(name) })
+
+		// Hidden inputs must still be submitted, but they occupy no space in the grid.
+		if (hiddenOf<T>(object, property.name).length) {
+			const visibility = await visibilityOf<T>(object, property.name, HTML, view, () => property.value)
+			if (visibility === 'hidden') continue
+		}
+		fields.push({ group, name })
 	}
 
 	action.actions = getActions(object, request.action)
-	Object.assign(action, { className: baseType(request.type).name, columns: columns.counts, sections })
+	Object.assign(action, {
+		className: baseType(request.type).name,
+		columns:   columns.counts,
+		dividers:  dividers(fields, columns.grids),
+		sections
+	})
 	return action.htmlTemplateResponse(object, request, __dirname + '/' + view + '.html')
 }
 

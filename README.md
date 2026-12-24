@@ -83,6 +83,7 @@ The package supplies the templates and stylesheet. Its configuration composes th
 - `layoutOf(target, format, view)` returns the registered class or `undefined`. The target can be a class or instance.
 - `ViewLayout<T>.columns` maps each supported column count from 2 to 6 to that many arrays.
   A field declaration overrides its group's placement. Omitted fields span the grid after the placed fields.
+  A single horizontal rule separates these fields from the multi-column layout when both are present.
   Each entry is one exact name, including any spaces. The browser selects the widest declared layout that fits,
   using `20rem` per column of available view width. A missing count falls back to the next smaller layout.
 - `properties` optionally selects an ordered list of visible fields. `groups` optionally replaces the business

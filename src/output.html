@@ -14,7 +14,7 @@
 <!--BEGIN-->
 
 	<!--#main-->
-	<article data-action="output" data-class="{.className}" data-id="{?id}" data-route="{@route}">
+	<article class="view-layout" data-action="output" data-class="{.className}" data-id="{?id}" data-route="{@route}">
 		<header>
 			<h2>{@output.ucFirst}</h2>
 			<ul class="general actions">
@@ -24,18 +24,16 @@
 				<!--end-->
 			</ul>
 		</header>
-		<div class="view-layout">
-			<div class="layout-grid" data-columns="{.columns}">
-				<!--.sections-->
-				<ul class="object properties" data-group="{?group}" data-style="{?style}" role="list">
-					<!--properties-->
-					<li data-property="{property.name}" data-style="{?style}">
-						<!--property--><label>{@display}</label>{outputMandatoryContainer}<!--end-->
-					</li>
-					<!--end-->
-				</ul>
+		<div class="layout-grid" data-columns="{.columns}" data-dividers="{?.dividers}">
+			<!--.sections-->
+			<ul class="object properties" data-group="{?group}" data-style="{?style}" role="list">
+				<!--properties-->
+				<li data-property="{property.name}" data-style="{?style}">
+					<!--property--><label>{@display}</label>{outputMandatoryContainer}<!--end-->
+				</li>
 				<!--end-->
-			</div>
+			</ul>
+			<!--end-->
 		</div>
 	</article>
 	<!--#end-->

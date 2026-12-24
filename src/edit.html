@@ -17,7 +17,7 @@
 
 	<!--#main-->
 	<form
-		action="app://(@route)/save" autocomplete="off"
+		action="app://(@route)/save" autocomplete="off" class="view-layout"
 		data-action="edit" data-allow-new="" data-class="{.className}" data-id="{?id}" data-route="{@route}"
 		data-if="{%hasFileProperty}" enctype="multipart/form-data" data-end
 		method="post" target="#notifications:prepend"
@@ -34,18 +34,16 @@
 				<!--end-->
 			</ul>
 		</header>
-		<div class="view-layout">
-			<div class="layout-grid" data-columns="{.columns}">
-				<!--.sections-->
-				<ul class="object properties" data-group="{?group}" data-style="{?style}" role="list">
-					<!--properties-->
-					<li data-property="{property.name}" data-style="{?style}">
-						<!--property-->{edit}<!--end-->
-					</li>
-					<!--end-->
-				</ul>
+		<div class="layout-grid" data-columns="{.columns}" data-dividers="{?.dividers}">
+			<!--.sections-->
+			<ul class="object properties" data-group="{?group}" data-style="{?style}" role="list">
+				<!--properties-->
+				<li data-property="{property.name}" data-style="{?style}">
+					<!--property-->{edit}<!--end-->
+				</li>
 				<!--end-->
-			</div>
+			</ul>
+			<!--end-->
 		</div>
 	</form>
 	<!--#end-->
