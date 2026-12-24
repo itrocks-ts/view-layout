@@ -1,0 +1,68 @@
+$column-width: 20rem;
+
+.view-layout {
+	container: view-layout / inline-size;
+	scrollbar-gutter: stable;
+
+	> .layout-grid {
+		display: grid;
+		grid-auto-flow: row dense;
+		grid-template-columns: minmax(0, 1fr);
+		padding: 0 .5rem;
+
+		> ul.object.properties {
+			display: contents;
+
+			> li {
+				align-items: start;
+				display: grid;
+				grid-column: 1 / -1;
+				grid-template-columns: minmax(0, 1fr);
+				min-inline-size: 0;
+				overflow-wrap: anywhere;
+
+				> label {
+					display: block;
+					padding: 4px 7px 0;
+					text-align: start;
+				}
+
+				> :not(label) {
+					min-inline-size: 0;
+				}
+
+				> input:not([type=checkbox], [type=radio], [type=hidden]), > select, > textarea {
+					inline-size: calc(100% - 6px);
+				}
+
+				&:has(> input[type=hidden]):not(:has(> :not(input[type=hidden]))) {
+					display: none;
+				}
+			}
+		}
+	}
+}
+
+@container view-layout (min-width: #{$column-width}) {
+	.view-layout > .layout-grid > ul.object.properties > li:not(:has(> .markdown-field, .markdown)) {
+		grid-template-columns: 7em minmax(0, 1fr);
+
+		> label {
+			padding: 10px 7px;
+			text-align: end;
+		}
+	}
+}
+
+@for $count from 2 through 6 {
+	@container view-layout (min-width: #{$count * $column-width}) {
+		.layout-grid[data-columns~='#{$count}'] {
+			grid-template-columns: repeat($count, minmax(0, 1fr));
+
+			> ul.object.properties > li {
+				grid-column: var(--c#{$count}, 1 / -1);
+				order: var(--o#{$count}, 999);
+			}
+		}
+	}
+}

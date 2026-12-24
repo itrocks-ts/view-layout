@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<link href="/@itrocks/action-bar/action.css" rel="stylesheet">
+	<link href="/@itrocks/ux-core/css/app.css" rel="stylesheet">
+	<link href="/@itrocks/ux-core/css/article.css" rel="stylesheet">
+	<link href="/@itrocks/output/css/output.css" rel="stylesheet">
+	<link href="/@itrocks/view-layout/css/view-layout.css" rel="stylesheet">
+	<meta charset="utf-8">
+	<title>{@output.ucFirst}</title>
+</head>
+<body>
+<main>
+<!--BEGIN-->
+
+	<!--#main-->
+	<article data-action="output" data-class="{.className}" data-id="{?id}" data-route="{@route}">
+		<header>
+			<h2>{@output.ucFirst}</h2>
+			<ul class="general actions">
+				<li class="close"><a href="app://(@typeRoute)/list" target="main">Close</a></li>
+				<!--.actions-->
+				<li class="{action}">{{template}}</li>
+				<!--end-->
+			</ul>
+		</header>
+		<div class="view-layout">
+			<div class="layout-grid" data-columns="{.columns}">
+				<!--.sections-->
+				<ul class="object properties" data-group="{?group}" data-style="{?style}" role="list">
+					<!--properties-->
+					<li data-property="{property.name}" data-style="{?style}">
+						<!--property--><label>{@display}</label>{outputMandatoryContainer}<!--end-->
+					</li>
+					<!--end-->
+				</ul>
+				<!--end-->
+			</div>
+		</div>
+	</article>
+	<!--#end-->
+
+<!--END-->
+</main>
+</body>
+</html>

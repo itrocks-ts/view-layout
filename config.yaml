@@ -1,0 +1,3 @@
+compose:
+  '@itrocks/edit:Edit': ':Edit'
+  '@itrocks/output:Output': ':Output'

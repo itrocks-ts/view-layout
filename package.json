@@ -1,0 +1,60 @@
+{
+	"author": {
+		"name": "Baptiste Pillot",
+		"email": "baptiste@pillot.fr"
+	},
+	"dependencies": {
+		"@itrocks/action-pack": "latest",
+		"@itrocks/class-type": "latest",
+		"@itrocks/crud-pack": "latest",
+		"@itrocks/decorator": "latest",
+		"@itrocks/property-group": "latest",
+		"@itrocks/property-view": "latest",
+		"@itrocks/reflect": "latest",
+		"@itrocks/transformer": "latest"
+	},
+	"description": "Responsive layouts for grouped properties in object views and forms",
+	"devDependencies": {
+		"@types/node": "^24.10",
+		"sass": "^1.95",
+		"typescript": "^7.0"
+	},
+	"engines": {
+		"node": ">=24"
+	},
+	"exports": "./cjs/view-layout.js",
+	"files": [
+		"config.yaml",
+		"LICENSE",
+		"README.md",
+		"cjs",
+		"css",
+		"!*.map"
+	],
+	"homepage": "https://it.rocks",
+	"keywords": [
+		"backend",
+		"container queries",
+		"css grid",
+		"edit",
+		"form",
+		"front-end",
+		"it.rocks",
+		"layout",
+		"output",
+		"property groups",
+		"responsive",
+		"scss",
+		"view"
+	],
+	"license": "ISC",
+	"name": "@itrocks/view-layout",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/itrocks-ts/view-layout.git"
+	},
+	"scripts": {
+		"build": "tsc && sass --no-source-map --style=compressed src:css && cp src/*.html cjs/"
+	},
+	"version": "0.0.1"
+}
