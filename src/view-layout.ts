@@ -135,10 +135,15 @@ async function render<T extends object>(
 			: groupOf<T>(object, property.name)
 		const name       = String(property.name)
 		const style      = columns.rules.get(name)
-		const standalone = !group && style
+		const subFields  = ('subFields' in property) && (property.subFields === true)
+		const standalone = style && (!group || subFields)
 		let   section    = standalone ? undefined : byGroup.get(group)
 		if (!section) {
-			section = { group, properties: [], style: group ? columns.rules.get(group) : undefined }
+			section = {
+				group,
+				properties: [],
+				style:      (subFields && style) ? style : (group ? columns.rules.get(group) : undefined)
+			}
 			sections.push(section)
 			if (!standalone) {
 				byGroup.set(group, section)

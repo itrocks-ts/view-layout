@@ -28,9 +28,12 @@
 			<!--.sections-->
 			<ul class="object properties" data-group="{?group}" data-style="{?style}" role="list">
 				<!--properties-->
-				<li data-property="{property.name}" data-style="{?style}">
-					<!--property--><label>{@display}</label>{outputMandatoryContainer}<!--end-->
-				</li>
+				<!--property.subFields?--><!--property-->{outputMandatoryContainer}<!--end--><!--end-->
+				<!--property.singleField?-->
+					<li data-property="{property.name}" data-style="{?style}">
+						<!--property--><label>{@display}</label>{outputMandatoryContainer}<!--end-->
+					</li>
+				<!--end-->
 				<!--end-->
 			</ul>
 			<!--end-->
