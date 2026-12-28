@@ -61,7 +61,7 @@ $field-columns: fit-content(50%) minmax(0, 1fr);
 		> ul.object.properties > li {
 			grid-template-columns: subgrid;
 
-			> label {
+			&:not(:has(> .markdown-field)) > label {
 				padding: 10px 7px;
 				text-align: end;
 			}
