@@ -79,7 +79,7 @@ function placements(columns: ViewLayout['columns'])
 			for (const name of column) {
 				names.add(name)
 				const style = rules.get(name) ?? ''
-				rules.set(name, `${style}--c${count}:${index + 1};--o${count}:${order ++};`)
+				rules.set(name, `${style}--c${count}:${2 * index + 1} / span 2;--o${count}:${order ++};`)
 			}
 		}
 	}
@@ -126,25 +126,25 @@ async function render<T extends object>(
 		}
 	}
 
-	const byGroup  = new Map<string, Section<T>>()
+	const byGroup  = new Map<string | undefined, Section<T>>()
 	const fields   = new Array<Field>()
 	const sections = new Array<Section<T>>()
 	for (const property of selected(visible, layout.properties)) {
 		const group = groups
 			? groups.get(property.name)
 			: groupOf<T>(object, property.name)
-		let section = group
-			? byGroup.get(group)
-			: undefined
+		const name       = String(property.name)
+		const style      = columns.rules.get(name)
+		const standalone = !group && style
+		let   section    = standalone ? undefined : byGroup.get(group)
 		if (!section) {
 			section = { group, properties: [], style: group ? columns.rules.get(group) : undefined }
 			sections.push(section)
-			if (group) {
+			if (!standalone) {
 				byGroup.set(group, section)
 			}
 		}
-		const name = String(property.name)
-		section.properties.push({ property, style: columns.rules.get(name) })
+		section.properties.push({ property, style })
 
 		// Hidden inputs must still be submitted, but they occupy no space in the grid.
 		if (hiddenOf<T>(object, property.name).length) {
