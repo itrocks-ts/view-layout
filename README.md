@@ -23,30 +23,22 @@ npm i @itrocks/view-layout @itrocks/property-group @itrocks/transformer
 ## Usage in it.rocks
 
 Declare business groups with [`@itrocks/property-group`](https://github.com/itrocks-ts/property-group).
-The layout class lists columns from left to right. Each column is an array of group or property names in
+The layout lists columns from left to right. Each column is an array of group or property names in
 top-to-bottom order.
 
 ```ts
 import { Group }              from '@itrocks/property-group'
 import { EDIT, HTML, OUTPUT } from '@itrocks/transformer'
 import { Layout }             from '@itrocks/view-layout'
-import type { ViewLayout }    from '@itrocks/view-layout'
-
-class TicketLayout implements ViewLayout
-{
-
-	columns = {
-		2: [['essentials', 'qualification'], ['planning', 'hierarchy']],
-		3: [['essentials'], ['planning', 'tags'], ['hierarchy', 'assigned']]
-	}
-
-}
 
 @Group('essentials', 'number', 'subject', 'priority', 'status')
 @Group('qualification', 'assigned', 'tags')
 @Group('planning', 'remaining', 'planned', 'dueDate')
 @Group('hierarchy', 'role', 'parent', 'relations')
-@Layout(HTML, [EDIT, OUTPUT], TicketLayout)
+@Layout(HTML, [EDIT, OUTPUT], {
+	2: [['essentials', 'qualification'], ['planning', 'hierarchy']],
+	3: [['essentials'], ['planning', 'tags'], ['hierarchy', 'assigned']]
+})
 class Ticket
 {
 
@@ -77,10 +69,11 @@ The package supplies the templates and stylesheet. Its configuration composes th
 
 ## Layout API
 
-- `Layout(format, view, layoutClass)` accepts one view or an array of views. For a separate form layout,
-  use `@Layout(HTML, EDIT, TicketEditLayout)` alongside `@Layout(HTML, OUTPUT, TicketLayout)`.
+- `Layout(format, view, columns)` accepts one view or an array of views. To share a layout or define
+  `groups` or `properties`, pass a class implementing `ViewLayout<T>` as the third argument.
   Subclasses inherit layouts and can override individual format and view pairs.
 - `layoutOf(target, format, view)` returns the registered class or `undefined`. The target can be a class or instance.
+  For inline columns, the decorator creates one class shared by the declared views.
 - `ViewLayout<T>.columns` maps each supported column count from 2 to 6 to that many arrays.
   A field declaration overrides its group's placement. Omitted fields span the grid after the placed fields.
   A single horizontal rule separates these fields from the multi-column layout when both are present.

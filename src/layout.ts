@@ -17,16 +17,26 @@ type Layouts<T extends object>     = Map<Format, Map<Direction, LayoutClass<T>>>
 const LAYOUT = Symbol('layout')
 
 export function Layout<T extends object>(
-	format: Format, views: Direction | readonly Direction[], layout: LayoutClass<T>
+	format: Format, views: Direction | readonly Direction[], layout: LayoutClass<T> | ViewLayout<T>['columns']
 ) {
+	const type = typeof layout === 'function' ? layout : columnLayout(layout)
+
 	return (target: Type<T>) => {
 		const layouts = new Map(decoratorOf<Layouts<T>>(target, LAYOUT, new Map()))
 		const entries = new Map(layouts.get(format))
 		for (const view of typeof views === 'object' ? views : [views]) {
-			entries.set(view, layout)
+			entries.set(view, type)
 		}
 		layouts.set(format, entries)
 		decorate(LAYOUT, layouts)(target)
+	}
+}
+
+function columnLayout(columns: ViewLayout['columns'])
+{
+	return class
+	{
+		columns = columns
 	}
 }
 
