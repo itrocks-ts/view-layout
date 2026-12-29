@@ -34,18 +34,27 @@
 				<!--end-->
 			</ul>
 		</header>
-		<div class="layout-grid" data-columns="{.columns}" data-dividers="{?.dividers}">
+		<div class="layout-sections">
 			<!--.sections-->
-			<ul class="object properties" data-group="{?group}" data-style="{?style}" role="list">
-				<!--properties-->
-				<!--property.subFields?--><!--property-->{edit}<!--end--><!--end-->
-				<!--property.singleField?-->
-					<li data-property="{property.name}" data-style="{?style}">
-						<!--property-->{edit}<!--end-->
-					</li>
+			<div class="layout-grid" data-columns="{?columns}" data-dividers="{?dividers}">
+				<!--entries-->
+				<!--template?-->
+				<div class="layout-template" data-style="{?style}">{{template}(object)}</div>
+				<!--end-->
+				<!--properties?-->
+				<ul class="object properties" data-group="{?group}" data-style="{?style}" role="list">
+					<!--properties-->
+					<!--property.subFields?--><!--property-->{edit}<!--end--><!--end-->
+					<!--property.singleField?-->
+						<li data-property="{property.name}" data-style="{?style}">
+							<!--property-->{edit}<!--end-->
+						</li>
+					<!--end-->
+					<!--end-->
+				</ul>
 				<!--end-->
 				<!--end-->
-			</ul>
+			</div>
 			<!--end-->
 		</div>
 	</form>

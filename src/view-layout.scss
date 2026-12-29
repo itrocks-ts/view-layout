@@ -6,7 +6,7 @@ $field-padding: 3px;
 .view-layout {
 	container: view-layout / inline-size;
 
-	> .layout-grid {
+	> .layout-sections > .layout-grid {
 		align-content: start;
 		display: grid;
 		grid-auto-flow: row dense;
@@ -18,6 +18,20 @@ $field-padding: 3px;
 			grid-column: 1 / -1;
 			margin-block: $field-padding;
 			order: $divider-order;
+		}
+
+		> .layout-template {
+			grid-column: 1 / -1;
+			min-inline-size: 0;
+			padding-inline: .5rem;
+
+			&:empty {
+				display: none;
+			}
+		}
+
+		&:not(:has(> ul, > .layout-template:not(:empty))) {
+			display: none;
 		}
 
 		> ul.object.properties {
@@ -62,7 +76,7 @@ $field-padding: 3px;
 }
 
 @container view-layout (min-width: #{$column-width}) {
-	.view-layout > .layout-grid {
+	.view-layout > .layout-sections > .layout-grid {
 		grid-template-columns: $field-columns;
 
 		> ul.object.properties > li {
@@ -83,7 +97,7 @@ $field-padding: 3px;
 
 @for $count from 2 through 6 {
 	@container view-layout (min-width: #{$count * $column-width}) {
-		.view-layout > .layout-grid[data-columns~='#{$count}'] {
+		.view-layout > .layout-sections > .layout-grid[data-columns~='#{$count}'] {
 			// Each visual column shares a label track and a value track across groups.
 			grid-template-columns: repeat($count, fit-content(calc(50% / #{$count})) minmax(0, 1fr));
 
@@ -95,7 +109,15 @@ $field-padding: 3px;
 				content: '';
 			}
 
-			> ul.object.properties > li {
+			&:has(+ .layout-grid)::after {
+				border-block-end: 1px solid #ccc;
+				content: '';
+				grid-column: 1 / -1;
+				margin-block-start: $field-padding;
+				order: $divider-order + 2;
+			}
+
+			> .layout-template, > ul.object.properties > li {
 				grid-column: var(--c#{$count}, 1 / -1);
 				order: var(--o#{$count}, #{$divider-order + 1});
 			}

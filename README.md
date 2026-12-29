@@ -67,22 +67,82 @@ in one column. The framework filters visible properties for the current action b
 The package supplies the templates and stylesheet. Its configuration composes the standard `Edit` and
 `Output` actions. Creation uses the edit layout. Undecorated views use the standard templates.
 
+### Sections and templates
+
+Pass an array to list the sections to show from top to bottom. A section can be a single name, an ordered
+array of names or a column layout. Each section chooses its own number of columns. A name can refer to a field,
+a group or an HTML template in either a full-width section or a column.
+
+In `app/ticket.ts`, the following layout places a summary under the actions, then two independent grids with
+a full-width description between them.
+
+```ts
+import { Group }              from '@itrocks/property-group'
+import { EDIT, HTML, OUTPUT } from '@itrocks/transformer'
+import { Layout }             from '@itrocks/view-layout'
+
+@Group('identity', 'number', 'subject')
+@Layout(HTML, [EDIT, OUTPUT], [
+	'./tracking.html',
+	{
+		2: [['identity'], ['status']],
+		3: [['number'], ['subject'], ['status']]
+	},
+	['description'],
+	{ 2: [['priority'], ['assigned']] }
+])
+class Ticket
+{
+
+	assigned    = ''
+	author      = ''
+	description = ''
+	number      = ''
+	priority    = ''
+	status      = ''
+	subject     = ''
+
+}
+```
+
+The `app/tracking.html` template receives the ticket as its context. It can use the usual
+[template expressions](https://github.com/itrocks-ts/template) and
+[reflected properties](https://github.com/itrocks-ts/template-insight).
+
+```html
+<!--id?-->
+<p>Created by {%property.author.output}</p>
+<!--end-->
+```
+
+- Paths starting with `./` or `../` resolve from the class file declaring `@Layout`, including for inherited
+  layouts. The framework uses [`@itrocks/class-file`](https://github.com/itrocks-ts/class-file).
+  A leading `/` uses the template engine's application paths. Nested includes and assets are relative to the template.
+- The array selects the fields to render. The first matching section takes a field. In the example, `author`
+  appears only through the template. An empty array displays no fields.
+- A column section includes the fields and templates named across all its column counts. For example,
+  `{ 2: [['identity'], ['./tracking.html', 'status']] }` places the summary above the status in the second column.
+  When the grid collapses to one column, templates follow the fields in order of first appearance.
+
 ## Layout API
 
-- `Layout(format, view, columns)` accepts one view or an array of views. To share a layout or define
-  `groups` or `properties`, pass a class implementing `ViewLayout<T>` as the third argument.
-  Subclasses inherit layouts and can override individual format and view pairs.
+- `Layout(format, view, layout)` accepts one view or an array of views. Pass a `LayoutColumns` object for a single
+  grid, an array of `LayoutSection` entries for successive sections or a class implementing `ViewLayout<T>` to share
+  a definition. Subclasses inherit layouts and can override individual format and view pairs.
 - `layoutOf(target, format, view)` returns the registered class or `undefined`. The target can be a class or instance.
-  For inline columns, the decorator creates one class shared by the declared views.
-- `ViewLayout<T>.columns` maps each supported column count from 2 to 6 to that many arrays.
-  A field declaration overrides its group's placement. Omitted fields span the grid after the placed fields.
-  A single horizontal rule separates these fields from the multi-column layout when both are present.
-  Each entry is one exact name, including any spaces. The browser selects the widest declared layout that fits,
-  using `20rem` per column of available view width. A missing count falls back to the next smaller layout.
+  For inline definitions, the decorator creates one class shared by the declared views.
+- `LayoutColumns` maps each supported column count from 2 to 6 to that many arrays. A field declaration overrides
+  its group's placement. Each entry is one exact name, including any spaces. The browser selects the widest
+  declared layout that fits, using `20rem` per column of available view width. A missing count falls back to
+  the next smaller layout. Fields without a placement for the active count span the grid below the columns.
+- `ViewLayout<T>.columns` describes a single grid with all selected visible fields. Optional `sections` take
+  precedence over `columns`. Each `LayoutSection` accepts a string, an array of strings or a `LayoutColumns` object.
 - `properties` optionally selects an ordered list of visible fields. `groups` optionally replaces the business
-  groups with a record of group names and property lists. The first field of a group determines its position.
+  groups with a record of group names and property lists. In column layouts, the first field of a group
+  determines the group's position.
 - `new Edit<T>(layout)` and `new Output<T>(layout)` accept a `ViewLayout<T>` directly for a specific action.
-  The supplied layout takes precedence over the decorator. The actions inherit the standard JSON responses.
+  The supplied layout takes precedence over the decorator and resolves relative paths from the requested class.
+  The actions inherit the standard JSON responses.
 
 The server creates a registered layout once and caches the column rules by object identity. Treat layout
 definitions as immutable. For a request-specific layout, pass a fresh definition to the action.

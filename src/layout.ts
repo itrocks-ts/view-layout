@@ -5,42 +5,63 @@ import { decoratorOf }       from '@itrocks/decorator/class'
 import type { Direction }    from '@itrocks/transformer'
 import type { Format }       from '@itrocks/transformer'
 
+type LayoutClass<T extends object>       = new () => ViewLayout<T>
+export type LayoutColumns                = Partial<Record<2 | 3 | 4 | 5 | 6, readonly (readonly string[])[]>>
+type LayoutDeclaration<T extends object> = { owner: Type<T>, type: LayoutClass<T> }
+type Layouts<T extends object>           = Map<Format, Map<Direction, LayoutDeclaration<T>>>
+export type LayoutSection                = string | readonly string[] | LayoutColumns
+
 export type ViewLayout<T extends object = Record<string, unknown>> = {
-	columns:     Partial<Record<2 | 3 | 4 | 5 | 6, readonly (readonly string[])[]>>
+	columns:     LayoutColumns
 	groups?:     Record<string, readonly (keyof T)[]>
 	properties?: readonly (keyof T)[]
+	sections?:   readonly LayoutSection[]
 }
-
-type LayoutClass<T extends object> = new () => ViewLayout<T>
-type Layouts<T extends object>     = Map<Format, Map<Direction, LayoutClass<T>>>
 
 const LAYOUT = Symbol('layout')
 
+function inlineLayout(layout: LayoutColumns | readonly LayoutSection[])
+{
+	const sections = Array.isArray(layout) ? layout : undefined
+	const columns  = sections
+		? {}
+		: layout as LayoutColumns
+
+	return class
+	{
+
+		columns  = columns
+		sections = sections
+
+	}
+}
+
 export function Layout<T extends object>(
-	format: Format, views: Direction | readonly Direction[], layout: LayoutClass<T> | ViewLayout<T>['columns']
+	format: Format,
+	views: Direction | readonly Direction[],
+	layout: LayoutClass<T> | LayoutColumns | readonly LayoutSection[]
 ) {
-	const type = typeof layout === 'function' ? layout : columnLayout(layout)
+	const type = typeof layout === 'function'
+		? layout
+		: inlineLayout(layout)
 
 	return (target: Type<T>) => {
 		const layouts = new Map(decoratorOf<Layouts<T>>(target, LAYOUT, new Map()))
 		const entries = new Map(layouts.get(format))
 		for (const view of typeof views === 'object' ? views : [views]) {
-			entries.set(view, type)
+			entries.set(view, { owner: target, type })
 		}
 		layouts.set(format, entries)
 		decorate(LAYOUT, layouts)(target)
 	}
 }
 
-function columnLayout(columns: ViewLayout['columns'])
+export function layoutDeclarationOf<T extends object>(target: ObjectOrType<T>, format: Format, view: Direction)
 {
-	return class
-	{
-		columns = columns
-	}
+	return decoratorOf<Layouts<T> | undefined>(target, LAYOUT, undefined)?.get(format)?.get(view)
 }
 
 export function layoutOf<T extends object>(target: ObjectOrType<T>, format: Format, view: Direction)
 {
-	return decoratorOf<Layouts<T> | undefined>(target, LAYOUT, undefined)?.get(format)?.get(view)
+	return layoutDeclarationOf(target, format, view)?.type
 }

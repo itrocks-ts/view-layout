@@ -5,6 +5,8 @@
 	},
 	"dependencies": {
 		"@itrocks/action-pack": "latest",
+		"@itrocks/app-dir": "latest",
+		"@itrocks/class-file": "latest",
 		"@itrocks/class-type": "latest",
 		"@itrocks/crud-pack": "latest",
 		"@itrocks/decorator": "latest",
@@ -15,6 +17,7 @@
 	},
 	"description": "Responsive layouts for grouped properties in object views and forms",
 	"devDependencies": {
+		"@itrocks/template": "latest",
 		"@types/node": "^24.10",
 		"sass": "^1.95",
 		"typescript": "^7.0"
@@ -45,6 +48,8 @@
 		"property groups",
 		"responsive",
 		"scss",
+		"sections",
+		"templates",
 		"view"
 	],
 	"license": "ISC",
@@ -54,7 +59,8 @@
 		"url": "git+https://github.com/itrocks-ts/view-layout.git"
 	},
 	"scripts": {
-		"build": "tsc && sass --no-source-map --style=compressed src:css && cp src/*.html cjs/"
+		"build": "tsc && sass --no-source-map --style=compressed src:css && cp src/*.html cjs/",
+		"test": "npm run build && node --test --test-isolation=none test/*.test.js"
 	},
-	"version": "0.2.2"
+	"version": "0.3.0"
 }
