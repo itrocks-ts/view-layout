@@ -5,6 +5,7 @@ import { decoratorOf }       from '@itrocks/decorator/class'
 import type { Direction }    from '@itrocks/transformer'
 import type { Format }       from '@itrocks/transformer'
 
+type InlineLayout<T extends object>      = LayoutColumns | readonly LayoutSection[] | Partial<ViewLayout<T>>
 type LayoutClass<T extends object>       = new () => ViewLayout<T>
 export type LayoutColumns                = Partial<Record<2 | 3 | 4 | 5 | 6, readonly (readonly string[])[]>>
 type LayoutDeclaration<T extends object> = { owner: Type<T>, type: LayoutClass<T> }
@@ -16,32 +17,40 @@ export type ViewLayout<T extends object = Record<string, unknown>> = {
 	groups?:     Record<string, readonly (keyof T)[]>
 	properties?: readonly (keyof T)[]
 	sections?:   readonly LayoutSection[]
+	summary?:    string
 }
 
 const LAYOUT = Symbol('layout')
 
-function inlineLayout(layout: LayoutColumns | readonly LayoutSection[])
+function inlineLayout<T extends object>(layout: InlineLayout<T>): LayoutClass<T>
 {
-	const sections = Array.isArray(layout) ? layout : undefined
-	const columns  = sections
-		? {}
-		: layout as LayoutColumns
+	let definition: Partial<ViewLayout<T>>
+	if (Array.isArray(layout)) {
+		definition = { sections: layout }
+	}
+	else if (
+		('columns' in layout) || ('groups' in layout) || ('properties' in layout)
+		|| ('sections' in layout) || ('summary' in layout)
+	) {
+		definition = layout
+	}
+	else {
+		definition = { columns: layout as LayoutColumns }
+	}
 
 	return class
 	{
-
-		columns  = columns
-		sections = sections
-
+		columns = {}
+		constructor() {
+			Object.assign(this, definition)
+		}
 	}
 }
 
 export function Layout<T extends object>(
-	format: Format,
-	views: Direction | readonly Direction[],
-	layout: LayoutClass<T> | LayoutColumns | readonly LayoutSection[]
+	format: Format, views: Direction | readonly Direction[], layout: InlineLayout<T> | LayoutClass<T>
 ) {
-	const type = typeof layout === 'function'
+	const type = (typeof layout === 'function')
 		? layout
 		: inlineLayout(layout)
 

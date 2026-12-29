@@ -1,4 +1,3 @@
-import type { Action }          from '@itrocks/action'
 import { getActions }           from '@itrocks/action'
 import type { Request }         from '@itrocks/action-request'
 import { appDir }               from '@itrocks/app-dir'
@@ -7,6 +6,7 @@ import { baseType }             from '@itrocks/class-type'
 import type { Type }            from '@itrocks/class-type'
 import { Edit as Form }         from '@itrocks/edit'
 import { Output as View }       from '@itrocks/output'
+import { renderSummary }        from '@itrocks/output'
 import { groupOf }              from '@itrocks/property-group'
 import { hiddenOf }             from '@itrocks/property-view'
 import { visibilityOf }         from '@itrocks/property-view'
@@ -175,9 +175,8 @@ function placements(columns: LayoutColumns)
 }
 
 async function render<T extends object>(
-	action: Action<T>, request: Request<T>, view: 'edit' | 'output', options?: ViewLayout<T>
-)
-{
+	action: Form<T> | View<T>, request: Request<T>, view: 'edit' | 'output', options?: ViewLayout<T>
+) {
 	const declaration = layoutDeclarationOf<T>(request.type, HTML, view)
 	const layout      = options ?? (declaration && configuredLayout(declaration.type))
 	if (!layout) return
@@ -219,8 +218,13 @@ async function render<T extends object>(
 		}
 	}
 
+	const summary        = layout.summary ?? action.summary
+	const summaryContent = summary
+		? await renderSummary(summary, object, layout.summary ? owner : object)
+		: undefined
+
 	action.actions = getActions(object, request.action)
-	Object.assign(action, { className: baseType(request.type).name, sections })
+	Object.assign(action, { className: baseType(request.type).name, sections, summaryContent })
 
 	return action.htmlTemplateResponse(object, request, __dirname + '/' + view + '.html')
 }

@@ -36,16 +36,17 @@ function model()
 	return Ticket
 }
 
-async function render(type, view = OUTPUT, layout)
+async function render(type, view = OUTPUT, layout, summary)
 {
 	const action = (view === EDIT)
 		? new Edit(layout)
 		: new Output(layout)
 	const object = new type()
+	action.summary = summary
 	action.htmlTemplateResponse = function(data, request, file)
 	{
 		// Supply the view helpers normally composed by the application.
-		for (const section of this.sections) {
+		for (const section of this.sections ?? []) {
 			for (const entry of section.entries) {
 				for (const { property } of entry.properties ?? []) {
 					property.singleField              = true
@@ -98,6 +99,41 @@ test('a layout class and action-specific property selection retain their precede
 	assert.match(html, /data-group="main" style="--c2:1 \/ span 2;/)
 	const custom = await render(Ticket, OUTPUT, { columns: {}, properties: ['status'] })
 	assert.deepEqual(renderedProperties(custom), ['status'])
+})
+
+test('a layout only renders a non-empty summary and can disable the action summary', async t => {
+	const renderSummary = t.mock.method(require('@itrocks/output'), 'renderSummary')
+	const Ticket        = model()
+	File(__filename)(Ticket)
+
+	for (const view of [EDIT, OUTPUT]) {
+		renderSummary.mock.resetCalls()
+		const layout = { columns: {} }
+		await render(Ticket, view, layout)
+		const disabled = await render(Ticket, view, { ...layout, summary: '' }, '{subject}')
+		assert.doesNotMatch(disabled, /class="summary"/)
+		assert.equal(renderSummary.mock.callCount(), 0)
+
+		const fallback = await render(Ticket, view, layout, '{subject}')
+		assert.match(fallback, /<div class="summary">Check columns<\/div>/)
+		assert.equal(renderSummary.mock.callCount(), 1)
+	}
+})
+
+test('a summary template receives the object and resolves from the declaring class in both headers', async () => {
+	const Ticket = model()
+	Layout(HTML, [EDIT, OUTPUT], { sections: ['subject'], summary: '{./summary.html}' })(Ticket)
+	File(__filename)(Ticket)
+
+	class Child extends Ticket {}
+	File(__dirname + '/child/child.js')(Child)
+	for (const view of [EDIT, OUTPUT]) {
+		const html = await render(Child, view)
+		assert.match(html, /<\/ul>\s*<div class="summary">\s*<strong>Check columns<\/strong>\s*<\/div>\s*<\/header>/)
+		assert.match(html, /href="[^"]*\/test\/summary.css"/)
+		assert.equal(html.match(/<strong>/g).length, 1)
+		assert.deepEqual(renderedProperties(html), ['subject'])
+	}
 })
 
 test('direct sections order groups, fields and object templates, respecting visibility in both views', async () => {
@@ -159,4 +195,32 @@ test('invalid grids and missing class files report the declaration error', async
 	Layout(HTML, OUTPUT, ['./summary.html'])(Ticket)
 	await assert.rejects(render(Ticket, EDIT), /Expected 2 layout columns, got 1/)
 	await assert.rejects(render(Ticket), /Cannot resolve .\/summary.html.*Ticket/)
+})
+
+test('standard and layout views evaluate summary expressions on the current object', async () => {
+	const Ticket = model()
+	File(__filename)(Ticket)
+	for (const view of [EDIT, OUTPUT]) {
+		assert.doesNotMatch(await render(Ticket, view), /class="summary"/)
+		const standard = await render(Ticket, view, undefined, '{subject}')
+		assert.match(standard, /<div class="summary">Check columns<\/div>/)
+		const numeric = await render(Ticket, view, undefined, '{number}')
+		assert.match(numeric, /<div class="summary">42<\/div>/)
+		assert.doesNotMatch(await render(Ticket, view, undefined, '{missing}'), /class="summary"/)
+		const template = await render(Ticket, view, undefined, '{./summary.html}')
+		assert.match(template, /<div class="summary">\s*<strong>Check columns<\/strong>/)
+		assert.match(template, /href="[^"]*\/test\/summary.css"/)
+
+		Layout(HTML, view, { summary: 'Ticket {number} by {author}' })(Ticket)
+		const html = await render(Ticket, view)
+		assert.match(html, /<div class="summary">Ticket 42 by Ada<\/div>/)
+		assert.ok(renderedProperties(html).includes('subject'))
+
+		const columns = { 2: [['subject'], ['status']] }
+		Layout(HTML, view, { columns, summary: '{subject}' })(Ticket)
+		const grid = await render(Ticket, view)
+		assert.match(grid, /data-columns="2"/)
+		assert.match(grid, /<div class="summary">Check columns<\/div>/)
+		assert.doesNotMatch(await render(Ticket, view, { columns }), /class="summary"/)
+	}
 })
