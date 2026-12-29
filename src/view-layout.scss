@@ -1,6 +1,7 @@
 $column-width: 20rem;
 $divider-order: 999;
 $field-columns: fit-content(50%) minmax(0, 1fr);
+$field-padding: 3px;
 
 .view-layout {
 	container: view-layout / inline-size;
@@ -10,11 +11,12 @@ $field-columns: fit-content(50%) minmax(0, 1fr);
 		display: grid;
 		grid-auto-flow: row dense;
 		grid-template-columns: minmax(0, 1fr);
+		padding-block: $field-padding;
 
 		&::before {
 			border-block-start: 1px solid #ccc;
 			grid-column: 1 / -1;
-			margin-block: .5rem;
+			margin-block: $field-padding;
 			order: $divider-order;
 		}
 
@@ -70,6 +72,11 @@ $field-columns: fit-content(50%) minmax(0, 1fr);
 				padding: 10px 7px;
 				text-align: end;
 			}
+
+			// Full-width fields share the first label track across groups.
+			> label ~ :not(label) {
+				grid-column: 2 / -1;
+			}
 		}
 	}
 }
@@ -88,26 +95,9 @@ $field-columns: fit-content(50%) minmax(0, 1fr);
 				content: '';
 			}
 
-			> ul.object.properties {
-				display: contents;
-
-				> li {
-					grid-column: var(--c#{$count}, 1 / -1);
-					order: var(--o#{$count}, #{$divider-order + 1});
-				}
-
-				// Full-width fields use their own label track below the columns.
-				&:where(:not([style*='--c#{$count}:'], :has(> li[style*='--c#{$count}:']))) {
-					display: grid;
-					grid-column: 1 / -1;
-					grid-template-columns: $field-columns;
-					min-inline-size: 0;
-					order: $divider-order + 1;
-
-					&:not(:has(> li > :not(input[type=hidden]))) {
-						display: none;
-					}
-				}
+			> ul.object.properties > li {
+				grid-column: var(--c#{$count}, 1 / -1);
+				order: var(--o#{$count}, #{$divider-order + 1});
 			}
 		}
 	}
