@@ -62,5 +62,5 @@
 		"build": "tsc && sass --no-source-map --style=compressed src:css && cp src/*.html cjs/",
 		"test": "npm run build && node --test --test-isolation=none test/*.test.js"
 	},
-	"version": "0.3.1"
+	"version": "0.3.2"
 }
