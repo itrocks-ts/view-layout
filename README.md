@@ -67,6 +67,12 @@ in one column. The framework filters visible properties for the current action b
 The package supplies the templates and stylesheet. Its configuration composes the standard `Edit` and
 `Output` actions. Creation uses the edit layout. Undecorated views use the standard templates.
 
+A property marked `@FullWidth()` spans every column in its section and places its label above the
+value. Use `@Label('Working time')` for a translated caption, or `@Label(false)` or `@Label('')` to
+hide it without moving the other fields. Both decorators come
+from [`@itrocks/property-view`](https://github.com/itrocks-ts/property-view) and apply in new, edit
+and output views.
+
 ### Sections and templates
 
 Pass an array to list the sections to show from top to bottom. A section can be a single name, an ordered

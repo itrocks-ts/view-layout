@@ -39,8 +39,9 @@
 					<!--properties-->
 					<!--property.subFields?--><!--property-->{outputMandatoryContainer}<!--end--><!--end-->
 					<!--property.singleField?-->
-						<li data-property="{property.name}" data-style="{?style}">
-							<!--property--><label>{@display}</label>{outputMandatoryContainer}<!--end-->
+						<li data-property="{property.name}" data-style="{?style}"
+							data-if="{property.@fullWidth}" data-full-width data-end data-label="{property.@showLabel}">
+							<!--property--><label>{@label}</label>{outputMandatoryContainer}<!--end-->
 						</li>
 					<!--end-->
 					<!--end-->

@@ -39,6 +39,8 @@ $field-padding: 3px;
 			padding: 0;
 
 			> li {
+				--field-margin: #{$field-padding};
+
 				align-items: start;
 				display: grid;
 				grid-column: 1 / -1;
@@ -49,9 +51,12 @@ $field-padding: 3px;
 
 				> label {
 					display: block;
-					padding: 4px 7px 0;
 					text-align: start;
 					white-space: normal;
+				}
+
+				&:not([data-label=false]) > label {
+					padding: 4px 7px 0;
 				}
 
 				> :not(label) {
@@ -79,15 +84,14 @@ $field-padding: 3px;
 	.view-layout > .layout-sections > .layout-grid {
 		grid-template-columns: $field-columns;
 
-		> ul.object.properties > li {
+		> ul.object.properties > li:not([data-full-width]) {
 			grid-template-columns: subgrid;
 
-			> label {
+			&:not([data-label=false]) > label {
 				padding: 10px 7px;
 				text-align: end;
 			}
 
-			// Full-width fields share the first label track across groups.
 			> label ~ :not(label) {
 				grid-column: 2 / -1;
 			}
@@ -122,8 +126,11 @@ $field-padding: 3px;
 			}
 
 			> .layout-template, > ul.object.properties > li {
-				grid-column: var(--c#{$count}, 1 / -1);
 				order: var(--o#{$count}, #{$divider-order + 1});
+
+				&:not([data-full-width]) {
+					grid-column: var(--c#{$count}, 1 / -1);
+				}
 			}
 		}
 	}
