@@ -59,8 +59,8 @@
 		"url": "git+https://github.com/itrocks-ts/view-layout.git"
 	},
 	"scripts": {
-		"build": "tsc && sass --no-source-map --style=compressed src:css && cp src/*.html cjs/",
+		"build": "tsc && sass --no-source-map --style=compressed src:css && node -e \"const fs=require('node:fs'),path=require('node:path');for(const file of fs.readdirSync('src'))if(file.endsWith('.html'))fs.copyFileSync(path.join('src',file),path.join('cjs',file))\"",
 		"test": "npm run build && node --test --test-isolation=none test/*.test.js"
 	},
-	"version": "0.3.2"
+	"version": "0.3.3"
 }
